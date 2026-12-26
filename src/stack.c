@@ -251,16 +251,18 @@ bool stack_swap(stack_t *stack, size_t first, size_t second)
     for (size_t i = 0; i < first; i++)
         stack_move_top(stack, &temp);
 
-    stack_node_t *a = stack->top;
+    house_t a = *stack_top(stack);
 
     for (size_t i = first; i < second; i++)
         stack_move_top(stack, &temp);
 
-    stack_node_t *b = stack->top;
+    house_t b = *stack_top(stack);
+    stack->top->data = a;
 
-    house_t value = a->data;
-    a->data = b->data;
-    b->data = value;
+    for (size_t i = second; i > first; i--)
+        stack_move_top(&temp, stack);
+
+    stack->top->data = b;
 
     stack_restore(stack, &temp);
 
