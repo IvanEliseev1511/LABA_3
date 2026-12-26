@@ -183,3 +183,50 @@ const house_t *stack_prev(stack_t *stack, const house_t *house)
 
     return result;
 }
+
+bool stack_insert(stack_t *stack, size_t index, const house_t *house)
+{
+    if (index > stack_size(stack) || house == NULL)
+        return false;
+
+    stack_t temp = {0};
+
+    for (size_t i = 0; i < index; i++)
+        stack_move_top(stack, &temp);
+
+    bool result = stack_push(stack, house);
+
+    stack_restore(stack, &temp);
+
+    return result;
+}
+
+bool stack_push_back(stack_t *stack, const house_t *house)
+{
+    return stack_insert(stack, stack_size(stack), house);
+}
+
+bool stack_remove(stack_t *stack, size_t index, house_t *house)
+{
+    if (index >= stack_size(stack))
+        return false;
+
+    stack_t temp = {0};
+
+    for (size_t i = 0; i < index; i++)
+        stack_move_top(stack, &temp);
+
+    bool result = stack_pop(stack, house);
+
+    stack_restore(stack, &temp);
+
+    return result;
+}
+
+bool stack_pop_back(stack_t *stack, house_t *house)
+{
+    if (stack_is_empty(stack))
+        return false;
+
+    return stack_remove(stack, stack_size(stack) - 1, house);
+}
