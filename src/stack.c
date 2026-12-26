@@ -1,5 +1,6 @@
 #include "stack.h"
 #include <stdlib.h>
+#include <stdint.h>
 
 typedef struct stack_node {
     house_t data;
@@ -229,4 +230,83 @@ bool stack_pop_back(stack_t *stack, house_t *house)
         return false;
 
     return stack_remove(stack, stack_size(stack) - 1, house);
+}
+
+bool stack_swap(stack_t *stack, size_t first, size_t second)
+{
+    if (first >= stack_size(stack) || second >= stack_size(stack))
+        return false;
+
+    if (first == second)
+        return true;
+
+    if (first > second) {
+        size_t index = first;
+        first = second;
+        second = index;
+    }
+
+    stack_t temp = {0};
+
+    for (size_t i = 0; i < first; i++)
+        stack_move_top(stack, &temp);
+
+    stack_node_t *a = stack->top;
+
+    for (size_t i = first; i < second; i++)
+        stack_move_top(stack, &temp);
+
+    stack_node_t *b = stack->top;
+
+    house_t value = a->data;
+    a->data = b->data;
+    b->data = value;
+
+    stack_restore(stack, &temp);
+
+    return true;
+}
+
+house_t *stack_to_array(stack_t *stack)
+{
+    size_t size = stack_size(stack);
+
+    if (size == 0 || size > SIZE_MAX / sizeof(house_t))
+        return NULL;
+
+    house_t *array = malloc(size * sizeof(house_t));
+
+    if (array == NULL)
+        return NULL;
+
+    stack_t temp = {0};
+
+    for (size_t i = 0; i < size; i++) {
+        array[i] = *stack_top(stack);
+        stack_move_top(stack, &temp);
+    }
+
+    stack_restore(stack, &temp);
+
+    return array;
+}
+
+stack_t *stack_from_array(const house_t *array, size_t size)
+{
+    if (array == NULL && size != 0)
+        return NULL;
+
+    stack_t *stack = stack_create();
+
+    if (stack == NULL)
+        return NULL;
+
+    for (size_t i = size; i > 0; i--) {
+        if (!stack_push(stack, &array[i - 1])) {
+            stack_destroy(stack);
+            return NULL;
+        }
+    }
+
+    return stack;
 }
