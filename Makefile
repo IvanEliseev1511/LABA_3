@@ -8,7 +8,9 @@ IMPORT_LIB = $(BUILD_DIR)/liblab3.dll.a
 
 LIB_OBJECTS = $(BUILD_DIR)/house.o $(BUILD_DIR)/stack.o
 MAIN_OBJECT = $(BUILD_DIR)/main.o
+
 TEST_HOUSE = $(BUILD_DIR)/test_house.exe
+TEST_STACK = $(BUILD_DIR)/test_stack.exe
 
 .PHONY: all test clean
 
@@ -29,10 +31,14 @@ $(TARGET): $(MAIN_OBJECT) $(DLL)
 	$(CC) $(MAIN_OBJECT) -L$(BUILD_DIR) -llab3 -o $@
 
 $(TEST_HOUSE): tests/test_house.c include/house.h $(DLL)
-	$(CC) $(CFLAGS) tests/test_house.c -L$(BUILD_DIR) -llab3 -o $@
+	$(CC) $(CFLAGS) $< -L$(BUILD_DIR) -llab3 -o $@
 
-test: $(TEST_HOUSE)
+$(TEST_STACK): tests/test_stack.c include/stack.h include/house.h $(DLL)
+	$(CC) $(CFLAGS) $< -L$(BUILD_DIR) -llab3 -o $@
+
+test: $(TEST_HOUSE) $(TEST_STACK)
 	$(subst /,\,$(TEST_HOUSE))
+	$(subst /,\,$(TEST_STACK))
 
 clean:
 	if exist "$(BUILD_DIR)" rmdir /s /q "$(BUILD_DIR)"
