@@ -6,7 +6,7 @@ TARGET = $(BUILD_DIR)/lab3.exe
 DLL = $(BUILD_DIR)/liblab3.dll
 IMPORT_LIB = $(BUILD_DIR)/liblab3.dll.a
 
-LIB_OBJECTS = $(BUILD_DIR)/house.o
+LIB_OBJECTS = $(BUILD_DIR)/house.o $(BUILD_DIR)/stack.o
 MAIN_OBJECT = $(BUILD_DIR)/main.o
 TEST_HOUSE = $(BUILD_DIR)/test_house.exe
 
@@ -19,6 +19,8 @@ $(BUILD_DIR):
 
 $(BUILD_DIR)/%.o: src/%.c include/house.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/stack.o: include/stack.h
 
 $(DLL): $(LIB_OBJECTS)
 	$(CC) -shared -o $@ $^ -Wl,--out-implib,$(IMPORT_LIB)
