@@ -90,3 +90,96 @@ void stack_destroy(stack_t *stack)
     stack_clear(stack);
     free(stack);
 }
+
+static void stack_move_top(stack_t *from, stack_t *to)
+{
+    stack_node_t *node = from->top;
+
+    from->top = node->next;
+    from->size--;
+
+    node->next = to->top;
+    to->top = node;
+    to->size++;
+}
+
+static void stack_restore(stack_t *stack, stack_t *temp)
+{
+    while (!stack_is_empty(temp))
+        stack_move_top(temp, stack);
+}
+
+const house_t *stack_get(stack_t *stack, size_t index)
+{
+    if (index >= stack_size(stack))
+        return NULL;
+
+    stack_t temp = {0};
+
+    for (size_t i = 0; i < index; i++)
+        stack_move_top(stack, &temp);
+
+    const house_t *result = stack_top(stack);
+
+    stack_restore(stack, &temp);
+
+    return result;
+}
+
+const house_t *stack_begin(stack_t *stack)
+{
+    return stack_top(stack);
+}
+
+const house_t *stack_end(stack_t *stack)
+{
+    if (stack_is_empty(stack))
+        return NULL;
+
+    return stack_get(stack, stack_size(stack) - 1);
+}
+
+const house_t *stack_next(stack_t *stack, const house_t *house)
+{
+    if (house == NULL)
+        return NULL;
+
+    stack_t temp = {0};
+    const house_t *result = NULL;
+
+    while (!stack_is_empty(stack)) {
+        if (stack_top(stack) == house) {
+            stack_move_top(stack, &temp);
+            result = stack_top(stack);
+            break;
+        }
+
+        stack_move_top(stack, &temp);
+    }
+
+    stack_restore(stack, &temp);
+
+    return result;
+}
+
+const house_t *stack_prev(stack_t *stack, const house_t *house)
+{
+    if (house == NULL)
+        return NULL;
+
+    stack_t temp = {0};
+    const house_t *result = NULL;
+
+    while (!stack_is_empty(stack)) {
+        if (stack_top(stack) == house) {
+            result = stack_top(&temp);
+            break;
+        }
+
+        stack_move_top(stack, &temp);
+    }
+
+    stack_restore(stack, &temp);
+
+    return result;
+}
