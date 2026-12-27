@@ -1,4 +1,3 @@
-
 CC = gcc
 CFLAGS = -std=c11 -O2 -Iinclude
 
@@ -11,7 +10,8 @@ LIB_OBJECTS = $(BUILD_DIR)/house.o \
               $(BUILD_DIR)/stack.o \
               $(BUILD_DIR)/cli.o \
               $(BUILD_DIR)/generation.o \
-              $(BUILD_DIR)/csv.o
+              $(BUILD_DIR)/csv.o \
+              $(BUILD_DIR)/print_table.o
 
 MAIN_OBJECT = $(BUILD_DIR)/main.o
 
@@ -20,6 +20,7 @@ TEST_STACK = $(BUILD_DIR)/test_stack.exe
 TEST_CLI = $(BUILD_DIR)/test_cli.exe
 TEST_GENERATION = $(BUILD_DIR)/test_generation.exe
 TEST_CSV = $(BUILD_DIR)/test_csv.exe
+TEST_PRINT_TABLE = $(BUILD_DIR)/test_print_table.exe
 
 .PHONY: all test clean
 
@@ -38,6 +39,8 @@ $(BUILD_DIR)/cli.o: include/cli.h
 $(BUILD_DIR)/generation.o: include/generation.h include/stack.h
 
 $(BUILD_DIR)/csv.o: include/csv.h include/stack.h
+
+$(BUILD_DIR)/print_table.o: include/print_table.h include/stack.h
 
 $(DLL): $(LIB_OBJECTS)
 	$(CC) -shared -o $@ $^ -Wl,--out-implib,$(IMPORT_LIB)
@@ -60,12 +63,16 @@ $(TEST_GENERATION): tests/test_generation.c include/generation.h include/stack.h
 $(TEST_CSV): tests/test_csv.c include/csv.h include/stack.h include/house.h $(DLL)
 	$(CC) $(CFLAGS) $< -L$(BUILD_DIR) -llab3 -o $@
 
-test: $(TEST_HOUSE) $(TEST_STACK) $(TEST_CLI) $(TEST_GENERATION) $(TEST_CSV)
+$(TEST_PRINT_TABLE): tests/test_print_table.c include/print_table.h include/stack.h include/house.h $(DLL)
+	$(CC) $(CFLAGS) $< -L$(BUILD_DIR) -llab3 -o $@
+
+test: $(TEST_HOUSE) $(TEST_STACK) $(TEST_CLI) $(TEST_GENERATION) $(TEST_CSV) $(TEST_PRINT_TABLE)
 	$(subst /,\,$(TEST_HOUSE))
 	$(subst /,\,$(TEST_STACK))
 	$(subst /,\,$(TEST_CLI))
 	$(subst /,\,$(TEST_GENERATION))
 	$(subst /,\,$(TEST_CSV))
+	$(subst /,\,$(TEST_PRINT_TABLE))
 
 clean:
 	if exist "$(BUILD_DIR)" rmdir /s /q "$(BUILD_DIR)"
