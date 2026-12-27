@@ -6,11 +6,15 @@ TARGET = $(BUILD_DIR)/lab3.exe
 DLL = $(BUILD_DIR)/liblab3.dll
 IMPORT_LIB = $(BUILD_DIR)/liblab3.dll.a
 
-LIB_OBJECTS = $(BUILD_DIR)/house.o $(BUILD_DIR)/stack.o
+LIB_OBJECTS = $(BUILD_DIR)/house.o \
+              $(BUILD_DIR)/stack.o \
+              $(BUILD_DIR)/cli.o
+
 MAIN_OBJECT = $(BUILD_DIR)/main.o
 
 TEST_HOUSE = $(BUILD_DIR)/test_house.exe
 TEST_STACK = $(BUILD_DIR)/test_stack.exe
+TEST_CLI = $(BUILD_DIR)/test_cli.exe
 
 .PHONY: all test clean
 
@@ -24,6 +28,8 @@ $(BUILD_DIR)/%.o: src/%.c include/house.h | $(BUILD_DIR)
 
 $(BUILD_DIR)/stack.o: include/stack.h
 
+$(BUILD_DIR)/cli.o: include/cli.h
+
 $(DLL): $(LIB_OBJECTS)
 	$(CC) -shared -o $@ $^ -Wl,--out-implib,$(IMPORT_LIB)
 
@@ -36,9 +42,13 @@ $(TEST_HOUSE): tests/test_house.c include/house.h $(DLL)
 $(TEST_STACK): tests/test_stack.c include/stack.h include/house.h $(DLL)
 	$(CC) $(CFLAGS) $< -L$(BUILD_DIR) -llab3 -o $@
 
-test: $(TEST_HOUSE) $(TEST_STACK)
+$(TEST_CLI): tests/test_cli.c include/cli.h $(DLL)
+	$(CC) $(CFLAGS) $< -L$(BUILD_DIR) -llab3 -o $@
+
+test: $(TEST_HOUSE) $(TEST_STACK) $(TEST_CLI)
 	$(subst /,\,$(TEST_HOUSE))
 	$(subst /,\,$(TEST_STACK))
+	$(subst /,\,$(TEST_CLI))
 
 clean:
 	if exist "$(BUILD_DIR)" rmdir /s /q "$(BUILD_DIR)"
