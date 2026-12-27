@@ -126,6 +126,25 @@ const house_t *stack_get(stack_t *stack, size_t index)
 
     return result;
 }
+bool stack_read(stack_t *stack, size_t index, house_t *house)
+{
+    if (stack == NULL || house == NULL)
+        return false;
+
+    if (index >= stack_size(stack))
+        return false;
+
+    stack_t temp = {0};
+
+    for (size_t i = 0; i < index; i++)
+        stack_move_top(stack, &temp);
+
+    *house = *stack_top(stack);
+
+    stack_restore(stack, &temp);
+
+    return true;
+}
 
 const house_t *stack_begin(stack_t *stack)
 {

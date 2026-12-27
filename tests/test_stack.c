@@ -403,6 +403,75 @@ static void test_stack_insert_empty()
 
     stack_destroy(stack);
 }
+static void test_stack_read(void)
+{
+    house_t array[3] = {0};
+
+    array[0].year = 1980;
+    array[1].year = 2000;
+    array[2].year = 2020;
+
+    stack_t *stack = stack_from_array(array, 3);
+    house_t result;
+
+    assert(stack != NULL);
+
+    for (size_t i = 0; i < 3; i++) {
+        bool success = stack_read(stack, i, &result);
+
+        assert(success);
+        assert(house_compare(&result, &array[i]) == 0);
+    }
+
+    stack_destroy(stack);
+}
+
+static void test_stack_read_preserves_order(void)
+{
+    house_t array[3] = {0};
+
+    array[0].year = 1980;
+    array[1].year = 2000;
+    array[2].year = 2020;
+
+    stack_t *stack = stack_from_array(array, 3);
+    house_t result;
+
+    assert(stack != NULL);
+
+    bool success = stack_read(stack, 2, &result);
+
+    assert(success);
+    assert(stack_size(stack) == 3);
+
+    for (size_t i = 0; i < 3; i++) {
+        assert(stack_pop(stack, &result));
+        assert(house_compare(&result, &array[i]) == 0);
+    }
+
+    assert(stack_is_empty(stack));
+
+    stack_destroy(stack);
+}
+
+static void test_stack_read_invalid_arguments(void)
+{
+    stack_t *stack = stack_create();
+    house_t house = {0};
+    house_t result = {0};
+
+    assert(stack != NULL);
+
+    assert(!stack_read(stack, 0, &result));
+    assert(stack_push(stack, &house));
+
+    assert(!stack_read(stack, 1, &result));
+    assert(!stack_read(stack, 0, NULL));
+    assert(!stack_read(NULL, 0, &result));
+    assert(stack_size(stack) == 1);
+
+    stack_destroy(stack);
+}
 
 int main() {
     test_stack_create();
@@ -425,6 +494,9 @@ int main() {
     test_stack_empty_methods();
     test_stack_from_empty_array();
     test_stack_insert_empty();
+    test_stack_read();
+    test_stack_read_preserves_order();
+    test_stack_read_invalid_arguments();
 
     printf("All stack tests passed.\n");
 
