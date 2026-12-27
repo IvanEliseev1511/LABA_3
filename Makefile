@@ -3,6 +3,7 @@ CFLAGS = -std=c11 -O2 -Iinclude
 
 BUILD_DIR = build
 TARGET = $(BUILD_DIR)/lab3.exe
+BENCHMARK = $(BUILD_DIR)/benchmark.exe
 DLL = $(BUILD_DIR)/liblab3.dll
 IMPORT_LIB = $(BUILD_DIR)/liblab3.dll.a
 
@@ -24,7 +25,7 @@ TEST_CSV = $(BUILD_DIR)/test_csv.exe
 TEST_PRINT_TABLE = $(BUILD_DIR)/test_print_table.exe
 TEST_SORTINGS = $(BUILD_DIR)/test_sortings.exe
 
-.PHONY: all test clean
+.PHONY: all test benchmark clean
 
 all: $(TARGET)
 
@@ -83,6 +84,12 @@ test: $(TEST_HOUSE) $(TEST_STACK) $(TEST_CLI) $(TEST_GENERATION) $(TEST_CSV) $(T
 	$(subst /,\,$(TEST_CSV))
 	$(subst /,\,$(TEST_PRINT_TABLE))
 	$(subst /,\,$(TEST_SORTINGS))
+
+$(BENCHMARK): benchmark/benchmark.c include/generation.h include/sortings.h include/stack.h include/house.h $(DLL)
+	$(CC) $(CFLAGS) $< -L$(BUILD_DIR) -llab3 -o $@
+
+benchmark: $(BENCHMARK)
+	$(subst /,\,$(BENCHMARK))
 
 clean:
 	if exist "$(BUILD_DIR)" rmdir /s /q "$(BUILD_DIR)"
