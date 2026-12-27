@@ -46,6 +46,8 @@ $(BUILD_DIR)/print_table.o: include/print_table.h include/stack.h
 
 $(BUILD_DIR)/sortings.o: include/sortings.h include/stack.h
 
+$(MAIN_OBJECT): include/cli.h include/generation.h include/csv.h include/print_table.h include/sortings.h include/stack.h
+
 $(DLL): $(LIB_OBJECTS)
 	$(CC) -shared -o $@ $^ -Wl,--out-implib,$(IMPORT_LIB)
 
