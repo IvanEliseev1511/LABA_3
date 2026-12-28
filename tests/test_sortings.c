@@ -234,6 +234,52 @@ static void test_sort_invalid_arguments(sorting_t sort)
     stack_destroy(stack);
 }
 
+static void test_sort_equal_years(sorting_t sort)
+{
+    house_t array[] = {
+        create_house(2000),
+        create_house(2000),
+        create_house(2000)
+    };
+
+    array[0].average_area = 75.0;
+    array[1].average_area = 45.0;
+    array[2].average_area = 60.0;
+
+    stack_t *stack = stack_from_array(array, 3);
+    assert(stack != NULL);
+
+    bool result = sort(stack, house_compare);
+
+    assert(result);
+    assert(stack_size(stack) == 3);
+    assert(house_compare(stack_get(stack, 0), &array[1]) == 0);
+    assert(house_compare(stack_get(stack, 1), &array[2]) == 0);
+    assert(house_compare(stack_get(stack, 2), &array[0]) == 0);
+
+    stack_destroy(stack);
+}
+
+static void test_sort_all_equal(sorting_t sort)
+{
+    house_t house = create_house(2000);
+    house_t array[] = {house, house, house, house};
+
+    stack_t *stack = stack_from_array(array, 4);
+    assert(stack != NULL);
+
+    bool result = sort(stack, house_compare);
+
+    assert(result);
+    assert(stack_size(stack) == 4);
+
+    for (size_t i = 0; i < 4; i++)
+        assert(house_compare(stack_get(stack, i), &house) == 0);
+
+    stack_destroy(stack);
+}
+
+
 static void run_tests(sorting_t sort)
 {
     test_sort_ascending(sort);
@@ -245,6 +291,8 @@ static void run_tests(sorting_t sort)
     test_sort_reverse(sort);
     test_sort_all_fields(sort);
     test_sort_invalid_arguments(sort);
+    test_sort_equal_years(sort);
+    test_sort_all_equal(sort);
 }
 
 int main()
