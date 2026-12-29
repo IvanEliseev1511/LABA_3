@@ -93,3 +93,6 @@ benchmark: $(BENCHMARK)
 
 clean:
 	if exist "$(BUILD_DIR)" rmdir /s /q "$(BUILD_DIR)"
+	if exist *.gcov del /q *.gcov
+	if exist *.gcda del /q *.gcda
+	if exist *.gcno del /q *.gcno
